@@ -29,6 +29,9 @@ export default async (req) => {
     return json({ fout: "De toegangscode klopt niet." }, 403);
   }
 
+  // Alleen de code controleren (voordat het bewerken begint)
+  if (body?.controle) return json({ ok: true });
+
   const wijzigingen = body?.wijzigingen;
   if (!wijzigingen || typeof wijzigingen !== "object") return json({ fout: "Geen wijzigingen ontvangen." }, 400);
 

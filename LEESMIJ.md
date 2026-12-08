@@ -34,7 +34,7 @@ Zonder code kan iedereen met de link namen invullen of wissen. Stel een code in 
 - Key: `EDIT_CODE`
 - Value: een zelfgekozen code
 
-Deploy daarna opnieuw. Er verschijnt dan een veld "Toegangscode" naast de knop Beschikbaarheid; de browser onthoudt de code.
+Deploy daarna opnieuw. Wie op Beschikbaarheid drukt, moet dan eerst de code invoeren; pas als die klopt, verschijnen de invulvelden. De browser onthoudt een juiste code.
 
 ## Lettertypes (Adobe Fonts)
 

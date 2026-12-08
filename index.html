@@ -88,6 +88,16 @@ dd input.gewijzigd{border-color:var(--rood)}
 .kal .mis{color:var(--rood)}
 .kal .mis svg{vertical-align:-2px}
 .kal .stip{display:none;gap:3px;align-items:center}
+.kort{display:none;list-style:none;margin:0;padding:0;border-top:1px solid var(--inkt)}
+.kort a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;padding:10px 2px;border-bottom:1px solid var(--lijn);text-decoration:none;color:var(--inkt)}
+.kort .dg{grid-row:span 2;font:700 13px/1.25 var(--serif);text-transform:uppercase;letter-spacing:.08em;color:var(--rood)}
+.kort .dg b{display:block;font-size:22px;letter-spacing:0}
+.kort .r{font-family:var(--sans);font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kort .r i{font-style:normal;color:var(--grijs)}
+.kort .r.mis{color:var(--rood);font-weight:600}
+.kort .r.mis svg{vertical-align:-2px;margin-right:4px}
+@media(max-width:600px){.kal{display:none}.kort{display:block}}
+.codefout{color:var(--rood)}
 .kal .vandaag .nr{text-decoration:underline;text-decoration-color:var(--rood);text-underline-offset:3px}
 @media(max-width:600px){.kal>*{min-height:58px;padding:4px}.kal .rol{display:none}.kal .stip{display:inline-flex}}
 @media print{.balk,.inforegel,.weergave,.kalkop button{display:none}.blad{padding:0}body{font-size:12pt}}
@@ -194,11 +204,12 @@ var BASIS=[
 var NAMEN=["voorganger","pianist"], LEZ=["ot","nt","zing"];
 var weergave="maand", toonMaand=0, melding="";
 try{weergave=localStorage.getItem("avondgebeden-weergave")||"maand"}catch(e){}
+var codeStap=false, codeOk=false;
 var data={}, codeNodig=false, bewerken=false, lez=false, concept={}, geladen=false, bezig=false;
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var datum=function(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2])};
-try{$("#code").value=localStorage.getItem("avondgebeden-code")||""}catch(e){}
+
 
 function opgeslagen(id,f){var v=(data[id]||{})[f];return typeof v==="string"?v:""}
 function waarde(r,f){var v=opgeslagen(r.id,f);return NAMEN.indexOf(f)>-1?v:(v.trim()?v:r[f])}
@@ -247,7 +258,14 @@ function kalender(){
     } else h+='<div class="'+cls.trim()+'"><span class="nr">'+dag+'</span></div>';
   }
   var rest=(7-(start+dagen)%7)%7;for(var j=0;j<rest;j++)h+='<div class="buiten"></div>';
-  el.innerHTML=h+'</div>';
+  h+='</div><ul class="kort">';
+  BASIS.forEach(function(r){
+    var d=datum(r.id);if(d.getMonth()!==toonMaand)return;
+    var regel=function(rol,w){return w?'<span class="r"><i>'+rol+':</i> '+esc(w)+'</span>':'<span class="r mis">'+LET+rol+' gezocht</span>'};
+    h+='<li><a href="#d-'+r.id+'" class="do" data-ga="'+r.id+'"><span class="dg">do<b>'+d.getDate()+'</b></span>'+
+      regel("Voorganger",waarde(r,"voorganger"))+regel("Pianist",waarde(r,"pianist"))+'</a></li>';
+  });
+  el.innerHTML=h+'</ul>';
 }
 function teken(){
   document.querySelectorAll(".weergave button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.w===weergave))});
@@ -283,13 +301,13 @@ function wijzigingen(){
 }
 function balk(){
   var n=Object.keys(wijzigingen()).length;
-  $("#lezLabel").hidden=!bewerken;$("#annuleer").hidden=!bewerken;$("#code").hidden=!bewerken||!codeNodig;
-  $("#hoofdknop span").textContent=bewerken?(n?"Opslaan":"Klaar"):"Beschikbaarheid";
-  $("#hoofdknop").classList.toggle("vol",bewerken);
-  $("#hoofdknop svg").style.display=bewerken?"none":"";
-  $("#balk").classList.toggle("actief",bewerken||!!melding);
+  $("#lezLabel").hidden=!bewerken;$("#annuleer").hidden=!(bewerken||codeStap);$("#code").hidden=!codeStap;
+  $("#hoofdknop span").textContent=codeStap?"Verder":(bewerken?(n?"Opslaan":"Klaar"):"Beschikbaarheid");
+  $("#hoofdknop").classList.toggle("vol",bewerken||codeStap);
+  $("#hoofdknop svg").style.display=(bewerken||codeStap)?"none":"";
+  $("#balk").classList.toggle("actief",bewerken||codeStap||!!melding);
   $("#hoofdknop").disabled=!geladen||bezig;
-  var m=melding||(bewerken?(n?(n+(n>1?" avonden":" avond")+" gewijzigd."):"Vul uw naam in bij een avond."):"");
+  var m=melding||(codeStap?"Voer de toegangscode in om te kunnen bewerken.":"")||(bewerken?(n?(n+(n>1?" avonden":" avond")+" gewijzigd."):"Vul uw naam in bij een avond."):"");
   $("#melding").textContent=m;$("#melding").hidden=!m;
   $("#open").textContent=openTellen();
 }
@@ -311,7 +329,7 @@ document.addEventListener("input",function(e){
   t.classList.toggle("gewijzigd",t.value.trim()!==opgeslagen(t.dataset.id,t.dataset.f).trim());balk();
 });
 $("#lezVink").addEventListener("change",function(e){lez=e.target.checked;teken()});
-$("#annuleer").addEventListener("click",function(){bewerken=false;lez=false;concept={};$("#lezVink").checked=false;teken()});
+$("#annuleer").addEventListener("click",function(){codeStap=false;melding="";bewerken=false;lez=false;concept={};$("#lezVink").checked=false;teken()});
 function gaNaar(id){if(!id)return;if(weergave==="maand"&&datum(id).getMonth()!==toonMaand){toonMaand=datum(id).getMonth();teken()}var el=document.getElementById("d-"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
 $("#naarVolgende").addEventListener("click",function(e){e.preventDefault();gaNaar(volgende())});
 document.addEventListener("click",function(e){
@@ -322,16 +340,34 @@ document.addEventListener("click",function(e){
   if(t.classList.contains("do")){e.preventDefault();gaNaar(t.dataset.ga)}
 });
 $("#hoofdknop").addEventListener("click",function(){
-  melding="";if(!bewerken){bewerken=true;concept={};teken();return}
+  melding="";
+  if(codeStap){controleer($("#code").value.trim(),false);return}
+  if(!bewerken){
+    if(codeNodig&&!codeOk){var bewaard="";try{bewaard=localStorage.getItem("avondgebeden-code")||""}catch(e){}
+      if(bewaard){controleer(bewaard,true)}else{codeStap=true;balk();$("#code").focus()}return}
+    startBewerken();return}
   var ch=wijzigingen();
   if(!Object.keys(ch).length){bewerken=false;lez=false;$("#lezVink").checked=false;teken();return}
-  var code=$("#code").value.trim();try{localStorage.setItem("avondgebeden-code",code)}catch(e){}
+  var code=geldigeCode;
   melding="Opslaan…";bezig=true;balk();
   fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,wijzigingen:ch})})
   .then(function(res){return res.json().catch(function(){return{}}).then(function(j){if(!res.ok)throw new Error(j.fout||"Opslaan lukte niet.");return j})})
   .then(function(j){data=j.data||data;bezig=false;bewerken=false;lez=false;concept={};$("#lezVink").checked=false;melding="Opgeslagen. Dank u wel!";teken();setTimeout(function(){melding="";balk()},4000)})
   .catch(function(err){bezig=false;melding=err.message||"Opslaan lukte niet.";balk()});
 });
+var geldigeCode="";
+function startBewerken(){codeStap=false;bewerken=true;concept={};teken()}
+function controleer(code,stil){
+  if(!code){melding="Vul eerst de toegangscode in.";balk();return}
+  bezig=true;melding="Code controleren…";balk();
+  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,controle:true})})
+  .then(function(res){bezig=false;melding="";
+    if(res.ok){codeOk=true;geldigeCode=code;try{localStorage.setItem("avondgebeden-code",code)}catch(e){}startBewerken();return}
+    if(res.status===403){try{localStorage.removeItem("avondgebeden-code")}catch(e){}codeStap=true;$("#code").value="";melding=stil?"":"Deze code klopt niet.";balk();$("#code").focus();return}
+    throw new Error()})
+  .catch(function(){bezig=false;melding="Controleren lukte niet; probeer het zo nog eens.";balk()});
+}
+$("#code").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("#hoofdknop").click()}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&!bewerken)laden(true)});
 
 (function(){var v=volgende();toonMaand=v?datum(v).getMonth():0})();
