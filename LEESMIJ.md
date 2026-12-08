@@ -1,6 +1,6 @@
 # Avondgebeden in de Oosterheemkerk – rooster 2027
 
-Een eenvoudige website met het rooster van de avondgebeden. Bezoekers kunnen onderaan op **Beschikbaarheid** drukken, hun naam invullen bij voorganger of pianist en opslaan. Met het vinkje "ook lezingen bewerken" kunnen ook de lezingen en psalmverzen worden aangepast. Een leeg lezingveld zet de standaardlezing terug.
+Een eenvoudige website met het rooster van de avondgebeden. Bezoekers kunnen linksonder op **Beschikbaarheid** drukken, hun naam invullen bij voorganger of pianist en opslaan. Met het vinkje "ook lezingen bewerken" kunnen ook de lezingen en psalmverzen worden aangepast. Een leeg lezingveld zet de standaardlezing terug.
 
 ## Inhoud
 
@@ -34,7 +34,7 @@ Zonder code kan iedereen met de link namen invullen of wissen. Stel een code in 
 - Key: `EDIT_CODE`
 - Value: een zelfgekozen code
 
-Deploy daarna opnieuw. Er verschijnt dan een veld "Toegangscode" in de balk onderaan; de browser onthoudt de code.
+Deploy daarna opnieuw. Er verschijnt dan een veld "Toegangscode" naast de knop Beschikbaarheid; de browser onthoudt de code.
 
 ## Lettertypes (Adobe Fonts)
 
