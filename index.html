@@ -24,6 +24,12 @@ a:hover{text-decoration-color:var(--rood);color:var(--rood)}
 .titel{text-align:center;margin-bottom:40px}
 .titel h1{margin:0;font-size:clamp(28px,6vw,46px);line-height:1.1;letter-spacing:.08em}
 .titel .sub{color:var(--rood);font-size:clamp(15px,2.6vw,21px);margin-top:4px}
+.over{margin:0 0 6px}
+.over summary{font-family:var(--sans);font-size:15px;color:var(--rood);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.over summary::-webkit-details-marker{display:none}
+.over summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.over[open] summary::before{transform:rotate(45deg)}
+.over[open] summary{margin-bottom:8px}
 .inleiding p{margin:0 0 14px;hyphens:auto;text-align:justify}
 .inforegel{font-family:var(--sans);font-size:14px;color:var(--grijs);margin-top:6px}
 .inforegel a{color:var(--rood)}
@@ -40,7 +46,7 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:4px 16px;margin:10px 0 0}
 dt{font-size:12.5px;padding-top:4px}
 dd{margin:0}
 .klein{font-family:var(--sans);font-size:13.5px;color:var(--grijs)}
-.open{font-family:var(--sans);font-size:14.5px;color:var(--rood);display:inline-flex;align-items:center;gap:6px}
+.open{font-family:var(--sans);font-size:14.5px;display:inline-flex;align-items:center;gap:6px;background:#f6d94a;color:#1d1d1b;border-radius:999px;padding:1px 10px 1px 8px}
 .open svg{flex:none}
 .feest{font-family:var(--sans);font-size:14px;color:var(--rood)}
 dd input{width:100%;font:16px var(--sans);padding:8px 10px;border:1px solid var(--lijn);border-radius:2px;background:var(--veld);color:var(--inkt);min-height:42px}
@@ -85,7 +91,8 @@ dd input.gewijzigd{border-color:var(--rood)}
 .kal a.do .nr{font:700 14px var(--serif);color:var(--rood)}
 .kal .rol{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kal .rol b{font-weight:400;color:var(--grijs)}
-.kal .mis{color:var(--rood)}
+.kal .rol.mis{display:inline-block;max-width:100%;margin-top:2px;font-size:12px;background:#f6d94a;color:#1d1d1b;border-radius:999px;padding:0 8px}
+.kal .stip .mis{color:#1d1d1b;background:#f6d94a;border-radius:999px;padding:0 5px}
 .kal .mis svg{vertical-align:-2px}
 .kal .stip{display:none;gap:3px;align-items:center}
 .kort{display:none;list-style:none;margin:0;padding:0;border-top:1px solid var(--inkt)}
@@ -94,13 +101,13 @@ dd input.gewijzigd{border-color:var(--rood)}
 .kort .dg b{display:block;font-size:22px;letter-spacing:0}
 .kort .r{font-family:var(--sans);font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kort .r i{font-style:normal;color:var(--grijs)}
-.kort .r.mis{color:var(--rood);font-weight:600}
+.kort .r.mis{justify-self:start;max-width:100%;font-weight:600;margin:1px 0;background:#f6d94a;color:#1d1d1b;border-radius:999px;padding:1px 10px 1px 8px}
 .kort .r.mis svg{vertical-align:-2px;margin-right:4px}
 @media(max-width:600px){.kal{display:none}.kort{display:block}}
 .codefout{color:var(--rood)}
 .kal .vandaag .nr{text-decoration:underline;text-decoration-color:var(--rood);text-underline-offset:3px}
 @media(max-width:600px){.kal>*{min-height:58px;padding:4px}.kal .rol{display:none}.kal .stip{display:inline-flex}}
-@media print{.balk,.inforegel,.weergave,.kalkop button{display:none}.blad{padding:0}body{font-size:12pt}}
+@media print{.over p{display:block}.balk,.inforegel,.weergave,.kalkop button{display:none}.blad{padding:0}body{font-size:12pt}}
 </style>
 </head>
 <body>
@@ -114,8 +121,10 @@ dd input.gewijzigd{border-color:var(--rood)}
   <section class="inleiding">
     <h2 class="kap" style="font-size:19px;margin:0">Rooster 2027</h2>
     <div class="streep"></div>
+    <details class="over"><summary>Over de avondgebeden</summary>
     <p>De avondgebeden in de Oosterheemkerk worden (bijna) iedere donderdagavond gehouden. Het zijn korte, laagdrempelige erediensten van ongeveer 20 tot 25 minuten, waarin we lezen uit het Woord van God (Oude en Nieuwe Testament), bidden en zingen. Een preek of meditatie ontbreekt of is hooguit heel kort.</p>
     <p>De avondgebeden zijn bedoeld voor wie ook doordeweeks de kerk wil zoeken, behoefte heeft aan een moment van gebed en bezinning of aangespoord wil worden om samen met anderen de Bijbel te lezen. Voor de Bijbellezingen volgen we het leesrooster van de Church of England, met de lezingen van de zondag voorafgaand aan de donderdagavond.</p>
+    </details>
     <div class="inforegel"><a href="#" id="naarVolgende">Naar de eerstvolgende avond</a> · <span id="open"></span> <span id="status">Rooster laden…</span></div>
   </section>
 
